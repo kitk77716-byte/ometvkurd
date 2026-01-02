@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کورد لایڤ - Kurd Live - Video Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&family=Rubik:wght@700;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #D62828;
+            --primary-light: #FF4444;
+            --secondary: #003049;
+            --accent: #F77F00;
+            --success: #06D6A0;
+            --warning: #FFC107;
+            --danger: #DC3545;
+            --bg-dark: #0D1B2A;
+            --bg-card: #1B263B;
+            --text-light: #E0E1DD;
+            --text-dim: #778DA9;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #F0F2F5;
+            --bg-card: #FFFFFF;
+            --text-light: #1C1E21;
+            --text-dim: #65676B;
+            --border: rgba(0, 0, 0, 0.1);
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(214, 40, 40, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(247, 127, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(6, 214, 160, 0.08) 0%, transparent 60%);
+            animation: bgMove 20s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        [data-theme="light"] body::before {
+            opacity: 0.4;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.05); }
+            66% { transform: translate(-20px, 30px) scale(0.95); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation Bar */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            box-shadow: 0 10px 40px var(--shadow);
+            margin-bottom: 1.5rem;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo-small {
+            font-family: 'Rubik', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            background: rgba(214, 40, 40, 0.1);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px var(--shadow);
+            background: rgba(214, 40, 40, 0.2);
+        }
+
+        .icon-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: relative;
+        }
+
+        .lang-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 0.5rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 150px;
+            box-shadow: 0 10px 30px var(--shadow);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .lang-dropdown.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lang-option {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .lang-option:hover {
+            background: rgba(214, 40, 40, 0.1);
+        }
+
+        .lang-option.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 0 1.5rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            font-family: 'Rubik', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 50%, var(--primary) 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 5s ease infinite;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px rgba(214, 40, 40, 0.3);
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .tagline {
+            color: var(--text-dim);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .badge-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(214, 40, 40, 0.15);
+            border: 2px solid var(--primary);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            animation: pulse 2s ease-in-out infinite;
+            box-shadow: 0 5px 20px rgba(214, 40, 40, 0.3);
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--primary);
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .server-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .server-indicator {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .video-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .video-container {
+            position: relative;
+            background: var(--bg-card);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 3px solid var(--border);
+            box-shadow: 0 20px 60px var(--shadow);
+            aspect-ratio: 16/9;
+            animation: fadeIn 0.8s ease;
+        }
+
+        #remoteVideoFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.6) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            backdrop-filter: blur(15px);
+            color: white;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .connection-quality {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(15px);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .quality-indicator {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        .video-controls-overlay {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.75rem;
+            z-index: 2;
+        }
+
+        .overlay-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .overlay-btn:hover {
+            background: rgba(214, 40, 40, 0.9);
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        button {
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 20px var(--shadow);
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #04A777);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--accent), #D56F00);
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #B71C1C);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #C82333);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #00243D);
+            color: white;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.8rem;
+            border: 2px solid var(--border);
+            box-shadow: 0 10px 30px var(--shadow);
+            animation: fadeIn 0.8s ease;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem;
+            background: rgba(214, 40, 40, 0.05);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .status-item:hover {
+            background: rgba(214, 40, 40, 0.1);
+            transform: translateX(-5px);
+        }
+
+        .status-value {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .status-value.active {
+            color: var(--success);
+        }
+
+        .settings-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+
+        .toggle {
+            width: 55px;
+            height: 28px;
+            background: rgba(119, 141, 169, 0.3);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+        }
+
+        .toggle.active {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 1px;
+            left: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle.active::after {
+            left: 27px;
+        }
+
+        .info-text {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+            padding: 0.5rem 0;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.8rem;
+            background: rgba(6, 214, 160, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            background: rgba(6, 214, 160, 0.1);
+            transform: translateX(-5px);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-left: 5px solid var(--primary);
+            padding: 1.2rem 1.8rem;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px var(--shadow);
+            z-index: 10000;
+            animation: slideInRight 0.4s ease;
+            max-width: 380px;
+            font-weight: 600;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr 350px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                display: grid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.75rem;
+            }
+
+            .top-nav {
+                padding: 0.75rem 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .logo-small {
+                font-size: 1.4rem;
+            }
+
+            .icon-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .tagline {
+                font-size: 1rem;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+
+            .badge-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .notification {
+                right: 1rem;
+                left: 1rem;
+                max-width: none;
+            }
+
+            .video-label,
+            .connection-quality {
+                font-size: 0.8rem;
+                padding: 0.5rem 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-left,
+            .nav-right {
+                gap: 0.5rem;
+            }
+
+            .card {
+                padding: 1.2rem;
+            }
+
+            .card-title {
+                font-size: 1.1rem;
+            }
+
+            button {
+                padding: 0.9rem 1.2rem;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .top-nav,
+            .controls,
+            .notification {
+                display: none;
+            }
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* Focus Styles */
+        button:focus-visible,
+        .icon-btn:focus-visible,
+        .toggle:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="container">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="nav-left">
+                <h1 class="logo-small">کورد لایڤ</h1>
+                <span class="info-text" id="connectionText">پەیوەستە</span>
+            </div>
+            <div class="nav-right">
+                <!-- Language Selector -->
+                <div class="language-selector">
+                    <div class="icon-btn" id="langBtn" title="زمان / Language" role="button" aria-label="Language Selector">
+                        🌐
+                    </div>
+                    <div class="lang-dropdown" id="langDropdown">
+                        <div class="lang-option active" data-lang="ku" data-dir="rtl">
+                            <span>🇮🇶</span>
+                            <span>کوردی</span>
+                        </div>
+                        <div class="lang-option" data-lang="ar" data-dir="rtl">
+                            <span>🇸🇦</span>
+                            <span>العربية</span>
+                        </div>
+                        <div class="lang-option" data-lang="en" data-dir="ltr">
+                            <span>🇺🇸</span>
+                            <span>English</span>
+                        </div>
+                        <div class="lang-option" data-lang="tr" data-dir="ltr">
+                            <span>🇹🇷</span>
+                            <span>Türkçe</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Theme Toggle -->
+                <div class="icon-btn" id="themeToggle" title="گۆڕینی دیزاین" role="button" aria-label="Toggle Theme">🌙</div>
+                <!-- Fullscreen -->
+                <div class="icon-btn" id="fullscreenBtn" title="پڕ شاشە" role="button" aria-label="Fullscreen">⛶</div>
+                <!-- Reload -->
+                <div class="icon-btn" id="reloadBtn" title="نوێکردنەوە" role="button" aria-label="Reload">🔄</div>
+            </div>
+        </nav>
+
+        <!-- Header -->
+        <header>
+            <h1 class="logo" id="mainLogo">کورد لایڤ</h1>
+            <p class="tagline" id="tagline">ڤیدیۆ چاتی ڕاستەوخۆ</p>
+            <div class="badge-container">
+                <div class="live-badge">
+                    <div class="live-dot"></div>
+                    <span id="liveBadge">LIVE</span>
+                </div>
+                <div class="server-badge">
+                    <div class="server-indicator"></div>
+                    <span id="serverBadge">پەیوەستە بە Umingle</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Video Section -->
+            <div class="video-section">
+                <div class="video-container" id="videoContainer">
+                    <iframe id="remoteVideoFrame" src="https://umingle.com/video/" allow="camera; microphone; fullscreen" title="Video Chat"></iframe>
+                    <div class="video-overlay"></div>
+                    <div class="video-label" id="videoLabel">Umingle Video Chat</div>
+                    <div class="connection-quality">
+                        <div class="quality-indicator"></div>
+                        <span id="qualityText">پەیوەستە</span>
+                    </div>
+                    <div class="video-controls-overlay">
+                        <button class="overlay-btn" onclick="reloadVideo()" title="نوێکردنەوە" aria-label="Reload Video">🔄</button>
+                        <button class="overlay-btn" onclick="toggleFullscreen()" title="پڕ شاشە" aria-label="Fullscreen">⛶</button>
+                        <button class="overlay-btn" onclick="openInNewTab()" title="کردنەوە لە تابی نوێ" aria-label="Open in New Tab">🔗</button>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls">
+                    <button class="btn-success" onclick="reloadVideo()">
+                        <span>🔄</span>
+                        <span id="reloadBtnText">نوێکردنەوە</span>
+                    </button>
+                    <button class="btn-warning" onclick="openInNewTab()">
+                        <span>🔗</span>
+                        <span id="newTabBtnText">تابی نوێ</span>
+                    </button>
+                    <button class="btn-primary" onclick="toggleFullscreen()">
+                        <span>⛶</span>
+                        <span id="fullscreenBtnText">پڕ شاشە</span>
+                    </button>
+                    <button class="btn-danger" onclick="emergencyReload()">
+                        <span>⚡</span>
+                        <span id="emergencyBtnText">ڕێکخستنەوە</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Connection Status -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>📊</span>
+                        <span id="statusTitle">دۆخی پەیوەندی</span>
+                    </h3>
+                    <div class="status-info">
+                        <div class="status-item">
+                            <span id="statusLabel">دۆخ:</span>
+                            <span class="status-value active" id="connectionStatus">پەیوەستە</span>
+                        </div>
+                        <div class="status-item">
+                            <span id="platformLabel">پلاتفۆرم:</span>
+                            <span class="status-value active">Umingle</span>
+                        </div>
+                        <div class="status-item">
+                            <span id="typeLabel">جۆر:</span>
+                            <span class="status-value" id="typeValue">ڤیدیۆ چات</span>
+                        </div>
+                        <div class="status-item">
+                            <span id="serverLabel">سێرڤەر:</span>
+                            <span class="status-value active" id="serverValue">🌍 Global</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guide -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>📖</span>
+                        <span id="guideTitle">ڕێنمایی</span>
+                    </h3>
+                    <div class="info-text" id="guideText">
+                        <strong>چۆن بەکاری بهێنیت:</strong><br><br>
+                        ١. ڕێگە بە کامێرا و مایک بدە<br>
+                        ٢. چاوەڕوانی پەیوەندی بکە<br>
+                        ٣. چات بکە و خۆشی وەربگرە!<br><br>
+                        <strong>سەرنج:</strong> پێویستە ڕێگەپێدان بە کامێرا و مایک لە وێبگەڕەکەت.
+                    </div>
+                </div>
+
+                <!-- Features -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>✨</span>
+                        <span id="featuresTitle">تایبەتمەندییەکان</span>
+                    </h3>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <span>✅</span>
+                            <span id="feature1">ڤیدیۆی ڕاستەوخۆ</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>✅</span>
+                            <span id="feature2">پەیوەندی خێرا</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>✅</span>
+                            <span id="feature3">بێ پێویستی خۆ تۆمارکردن</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>✅</span>
+                            <span id="feature4">نهێنی و سەلامەت</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>✅</span>
+                            <span id="feature5">چەند زمانێک</span>
+                        </div>
+                        <div class="feature-item">
+                            <span>✅</span>
+                            <span id="feature6">دیزاینی مۆدێرن</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>⚙️</span>
+                        <span id="settingsTitle">ڕێکخستنەکان</span>
+                    </h3>
+                    <div class="settings-group">
+                        <div class="setting-item">
+                            <span id="darkModeSetting">دارک مۆد</span>
+                            <div class="toggle active" id="darkModeToggle" role="switch" aria-checked="true" tabindex="0"></div>
+                        </div>
+                        <div class="setting-item">
+                            <span id="autoReloadSetting">خۆکارانە نوێکردنەوە</span>
+                            <div class="toggle" id="autoReload" role="switch" aria-checked="false" tabindex="0"></div>
+                        </div>
+                        <div class="setting-item">
+                            <span id="soundSetting">دەنگی ئاگادارکردنەوە</span>
+                            <div class="toggle active" id="soundToggle" role="switch" aria-checked="true" tabindex="0"></div>
+                        </div>
+                        <div class="setting-item">
+                            <span id="animationSetting">ئەنیمەیشن</span>
+                            <div class="toggle active" id="animationToggle" role="switch" aria-checked="true" tabindex="0"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            ku: {
+                mainLogo: 'کورد لایڤ',
+                tagline: 'ڤیدیۆ چاتی ڕاستەوخۆ',
+                liveBadge: 'LIVE',
+                serverBadge: 'پەیوەستە بە Umingle',
+                videoLabel: 'Umingle Video Chat',
+                qualityText: 'پەیوەستە',
+                reloadBtnText: 'نوێکردنەوە',
+                newTabBtnText: 'تابی نوێ',
+                fullscreenBtnText: 'پڕ شاشە',
+                emergencyBtnText: 'ڕێکخستنەوە',
+                statusTitle: 'دۆخی پەیوەندی',
+                statusLabel: 'دۆخ:',
+                connectionStatus: 'پەیوەستە',
+                platformLabel: 'پلاتفۆرم:',
+                typeLabel: 'جۆر:',
+                typeValue: 'ڤیدیۆ چات',
+                serverLabel: 'سێرڤەر:',
+                serverValue: '🌍 Global',
+                guideTitle: 'ڕێنمایی',
+                guideText: '<strong>چۆن بەکاری بهێنیت:</strong><br><br>١. ڕێگە بە کامێرا و مایک بدە<br>٢. چاوەڕوانی پەیوەندی بکە<br>٣. چات بکە و خۆشی وەربگرە!<br><br><strong>سەرنج:</strong> پێویستە ڕێگەپێدان بە کامێرا و مایک لە وێبگەڕەکەت.',
+                featuresTitle: 'تایبەتمەندییەکان',
+                feature1: 'ڤیدیۆی ڕاستەوخۆ',
+                feature2: 'پەیوەندی خێرا',
+                feature3: 'بێ پێویستی خۆ تۆمارکردن',
+                feature4: 'نهێنی و سەلامەت',
+                feature5: 'چەند زمانێک',
+                feature6: 'دیزاینی مۆدێرن',
+                settingsTitle: 'ڕێکخستنەکان',
+                darkModeSetting: 'دارک مۆد',
+                autoReloadSetting: 'خۆکارانە نوێکردنەوە',
+                soundSetting: 'دەنگی ئاگادارکردنەوە',
+                animationSetting: 'ئەنیمەیشن',
+                connectionText: 'پەیوەستە',
+                notifWelcome: '🎉 بەخێربێیت بۆ کورد لایڤ!',
+                notifReload: '🔄 ڤیدیۆ نوێکرایەوە',
+                notifNewTab: '🔗 کرایەوە لە تابێکی نوێدا',
+                notifFullscreen: '⛶ پڕ شاشە',
+                notifEmergency: '⚡ سیستەم ڕێکخرایەوە',
+                notifAutoReloadOn: '✅ خۆکارانە نوێکردنەوە چالاککرا',
+                notifAutoReloadOff: '❌ خۆکارانە نوێکردنەوە ناچالاککرا',
+                notifSoundOn: '✅ دەنگ چالاککرا',
+                notifSoundOff: '❌ دەنگ ناچالاککرا',
+                notifAnimationOn: '✅ ئەنیمەیشن چالاککرا',
+                notifAnimationOff: '❌ ئەنیمەیشن ناچالاککرا',
+                notifLangChanged: '🌐 زمان گۆڕدرا'
+            },
+            ar: {
+                mainLogo: 'كرد لايف',
+                tagline: 'دردشة فيديو مباشرة',
+                liveBadge: 'مباشر',
+                serverBadge: 'متصل بـ Umingle',
+                videoLabel: 'محادثة فيديو Umingle',
+                qualityText: 'متصل',
+                reloadBtnText: 'إعادة تحميل',
+                newTabBtnText: 'علامة جديدة',
+                fullscreenBtnText: 'شاشة كاملة',
+                emergencyBtnText: 'إعادة تعيين',
+                statusTitle: 'حالة الاتصال',
+                statusLabel: 'الحالة:',
+                connectionStatus: 'متصل',
+                platformLabel: 'المنصة:',
+                typeLabel: 'النوع:',
+                typeValue: 'محادثة فيديو',
+                serverLabel: 'الخادم:',
+                serverValue: '🌍 عالمي',
+                guideTitle: 'دليل الاستخدام',
+                guideText: '<strong>كيفية الاستخدام:</strong><br><br>١. اسمح للكاميرا والميكروفون<br>٢. انتظر الاتصال<br>٣. تحدث واستمتع!<br><br><strong>ملاحظة:</strong> يجب السماح للكاميرا والميكروفون في المتصفح.',
+                featuresTitle: 'المميزات',
+                feature1: 'فيديو مباشر',
+                feature2: 'اتصال سريع',
+                feature3: 'بدون تسجيل',
+                feature4: 'خاص وآمن',
+                feature5: 'متعدد اللغات',
+                feature6: 'تصميم حديث',
+                settingsTitle: 'الإعدادات',
+                darkModeSetting: 'الوضع الداكن',
+                autoReloadSetting: 'إعادة تحميل تلقائية',
+                soundSetting: 'صوت الإشعارات',
+                animationSetting: 'الرسوم المتحركة',
+                connectionText: 'متصل',
+                notifWelcome: '🎉 مرحبا بك في كرد لايف!',
+                notifReload: '🔄 تم إعادة تحميل الفيديو',
+                notifNewTab: '🔗 تم الفتح في علامة جديدة',
+                notifFullscreen: '⛶ شاشة كاملة',
+                notifEmergency: '⚡ تم إعادة تعيين النظام',
+                notifAutoReloadOn: '✅ تم تفعيل إعادة التحميل التلقائية',
+                notifAutoReloadOff: '❌ تم إيقاف إعادة التحميل التلقائية',
+                notifSoundOn: '✅ تم تفعيل الصوت',
+                notifSoundOff: '❌ تم إيقاف الصوت',
+                notifAnimationOn: '✅ تم تفعيل الرسوم المتحركة',
+                notifAnimationOff: '❌ تم إيقاف الرسوم المتحركة',
+                notifLangChanged: '🌐 تم تغيير اللغة'
+            },
+            en: {
+                mainLogo: 'Kurd Live',
+                tagline: 'Live Video Chat',
+                liveBadge: 'LIVE',
+                serverBadge: 'Connected to Umingle',
+                videoLabel: 'Umingle Video Chat',
+                qualityText: 'Connected',
+                reloadBtnText: 'Reload',
+                newTabBtnText: 'New Tab',
+                fullscreenBtnText: 'Fullscreen',
+                emergencyBtnText: 'Reset',
+                statusTitle: 'Connection Status',
+                statusLabel: 'Status:',
+                connectionStatus: 'Connected',
+                platformLabel: 'Platform:',
+                typeLabel: 'Type:',
+                typeValue: 'Video Chat',
+                serverLabel: 'Server:',
+                serverValue: '🌍 Global',
+                guideTitle: 'How to Use',
+                guideText: '<strong>How to use:</strong><br><br>1. Allow camera and microphone<br>2. Wait for connection<br>3. Chat and enjoy!<br><br><strong>Note:</strong> Camera and microphone permissions required in your browser.',
+                featuresTitle: 'Features',
+                feature1: 'Live Video',
+                feature2: 'Fast Connection',
+                feature3: 'No Registration',
+                feature4: 'Private & Safe',
+                feature5: 'Multi-language',
+                feature6: 'Modern Design',
+                settingsTitle: 'Settings',
+                darkModeSetting: 'Dark Mode',
+                autoReloadSetting: 'Auto Reload',
+                soundSetting: 'Sound Notifications',
+                animationSetting: 'Animations',
+                connectionText: 'Connected',
+                notifWelcome: '🎉 Welcome to Kurd Live!',
+                notifReload: '🔄 Video Reloaded',
+                notifNewTab: '🔗 Opened in New Tab',
+                notifFullscreen: '⛶ Fullscreen',
+                notifEmergency: '⚡ System Reset',
+                notifAutoReloadOn: '✅ Auto Reload Enabled',
+                notifAutoReloadOff: '❌ Auto Reload Disabled',
+                notifSoundOn: '✅ Sound Enabled',
+                notifSoundOff: '❌ Sound Disabled',
+                notifAnimationOn: '✅ Animations Enabled',
+                notifAnimationOff: '❌ Animations Disabled',
+                notifLangChanged: '🌐 Language Changed'
+            },
+            tr: {
+                mainLogo: 'Kürt Canlı',
+                tagline: 'Canlı Video Sohbet',
+                liveBadge: 'CANLI',
+                serverBadge: 'Umingle\'a Bağlı',
+                videoLabel: 'Umingle Video Sohbet',
+                qualityText: 'Bağlı',
+                reloadBtnText: 'Yenile',
+                newTabBtnText: 'Yeni Sekme',
+                fullscreenBtnText: 'Tam Ekran',
+                emergencyBtnText: 'Sıfırla',
+                statusTitle: 'Bağlantı Durumu',
+                statusLabel: 'Durum:',
+                connectionStatus: 'Bağlı',
+                platformLabel: 'Platform:',
+                typeLabel: 'Tür:',
+                typeValue: 'Video Sohbet',
+                serverLabel: 'Sunucu:',
+                serverValue: '🌍 Küresel',
+                guideTitle: 'Nasıl Kullanılır',
+                guideText: '<strong>Nasıl kullanılır:</strong><br><br>1. Kamera ve mikrofona izin verin<br>2. Bağlantı bekleyin<br>3. Sohbet edin ve keyfini çıkarın!<br><br><strong>Not:</strong> Tarayıcınızda kamera ve mikrofon izni gereklidir.',
+                featuresTitle: 'Özellikler',
+                feature1: 'Canlı Video',
+                feature2: 'Hızlı Bağlantı',
+                feature3: 'Kayıt Gerektirmez',
+                feature4: 'Özel ve Güvenli',
+                feature5: 'Çok Dilli',
+                feature6: 'Modern Tasarım',
+                settingsTitle: 'Ayarlar',
+                darkModeSetting: 'Karanlık Mod',
+                autoReloadSetting: 'Otomatik Yenile',
+                soundSetting: 'Ses Bildirimleri',
+                animationSetting: 'Animasyonlar',
+                connectionText: 'Bağlı',
+                notifWelcome: '🎉 Kürt Canlı\'ya Hoş Geldiniz!',
+                notifReload: '🔄 Video Yenilendi',
+                notifNewTab: '🔗 Yeni Sekmede Açıldı',
+                notifFullscreen: '⛶ Tam Ekran',
+                notifEmergency: '⚡ Sistem Sıfırlandı',
+                notifAutoReloadOn: '✅ Otomatik Yenileme Etkinleştirildi',
+                notifAutoReloadOff: '❌ Otomatik Yenileme Devre Dışı',
+                notifSoundOn: '✅ Ses Etkinleştirildi',
+                notifSoundOff: '❌ Ses Devre Dışı',
+                notifAnimationOn: '✅ Animasyonlar Etkinleştirildi',
+                notifAnimationOff: '❌ Animasyonlar Devre Dışı',
+                notifLangChanged: '🌐 Dil Değiştirildi'
+            }
+        };
+
+        // Current Language
+        let currentLang = localStorage.getItem('lang') || 'ku';
+        let currentDir = currentLang === 'ku' || currentLang === 'ar' ? 'rtl' : 'ltr';
+
+        // Initialize
+        document.documentElement.setAttribute('lang', currentLang);
+        document.documentElement.setAttribute('dir', currentDir);
+        updateLanguage();
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        let currentTheme = localStorage.getItem('theme') || 'dark';
+        document.body.setAttribute('data-theme', currentTheme);
+        themeToggle.textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+
+        themeToggle.addEventListener('click', () => {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', currentTheme);
+            themeToggle.textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+            localStorage.setItem('theme', currentTheme);
+        });
+
+        // Dark Mode Toggle
+        document.getElementById('darkModeToggle').addEventListener('click', (e) => {
+            e.target.classList.toggle('active');
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', currentTheme);
+            themeToggle.textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+            localStorage.setItem('theme', currentTheme);
+        });
+
+        // Language Selector
+        const langBtn = document.getElementById('langBtn');
+        const langDropdown = document.getElementById('langDropdown');
+
+        langBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            langDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            langDropdown.classList.remove('active');
+        });
+
+        document.querySelectorAll('.lang-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.lang-option').forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                
+                currentLang = option.dataset.lang;
+                currentDir = option.dataset.dir;
+                
+                document.documentElement.setAttribute('lang', currentLang);
+                document.documentElement.setAttribute('dir', currentDir);
+                localStorage.setItem('lang', currentLang);
+                
+                updateLanguage();
+                showNotification(translations[currentLang].notifLangChanged);
+                langDropdown.classList.remove('active');
+            });
+        });
+
+        function updateLanguage() {
+            const trans = translations[currentLang];
+            Object.keys(trans).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (key === 'guideText') {
+                        element.innerHTML = trans[key];
+                    } else {
+                        element.textContent = trans[key];
+                    }
+                }
+            });
+        }
+
+        // Auto Reload Toggle
+        let autoReloadEnabled = false;
+        let autoReloadInterval;
+
+        document.getElementById('autoReload').addEventListener('click', (e) => {
+            e.target.classList.toggle('active');
+            autoReloadEnabled = e.target.classList.contains('active');
+            
+            if (autoReloadEnabled) {
+                autoReloadInterval = setInterval(() => {
+                    reloadVideo();
+                }, 300000); // 5 minutes
+                showNotification(translations[currentLang].notifAutoReloadOn);
+            } else {
+                clearInterval(autoReloadInterval);
+                showNotification(translations[currentLang].notifAutoReloadOff);
+            }
+        });
+
+        // Sound Toggle
+        let soundEnabled = true;
+        document.getElementById('soundToggle').addEventListener('click', (e) => {
+            e.target.classList.toggle('active');
+            soundEnabled = e.target.classList.contains('active');
+            showNotification(soundEnabled ? translations[currentLang].notifSoundOn : translations[currentLang].notifSoundOff);
+        });
+
+        // Animation Toggle
+        document.getElementById('animationToggle').addEventListener('click', (e) => {
+            e.target.classList.toggle('active');
+            const animEnabled = e.target.classList.contains('active');
+            document.body.style.setProperty('--animation-speed', animEnabled ? '1' : '0');
+            showNotification(animEnabled ? translations[currentLang].notifAnimationOn : translations[currentLang].notifAnimationOff);
+        });
+
+        // Video Functions
+        function reloadVideo() {
+            const iframe = document.getElementById('remoteVideoFrame');
+            iframe.src = iframe.src;
+            showNotification(translations[currentLang].notifReload);
+        }
+
+        function openInNewTab() {
+            window.open('https://umingle.com/video/', '_blank');
+            showNotification(translations[currentLang].notifNewTab);
+        }
+
+        function toggleFullscreen() {
+            const container = document.getElementById('videoContainer');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen().catch(err => {
+                    console.error('Fullscreen error:', err);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+            showNotification(translations[currentLang].notifFullscreen);
+        }
+
+        function emergencyReload() {
+            localStorage.clear();
+            location.reload();
+            showNotification(translations[currentLang].notifEmergency);
+        }
+
+        // Fullscreen Button
+        document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+
+        // Reload Button
+        document.getElementById('reloadBtn').addEventListener('click', reloadVideo);
+
+        // Notification Function
+        function showNotification(message) {
+            if (!soundEnabled) return;
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 4000);
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            } else if (e.key === 'r' || e.key === 'R') {
+                reloadVideo();
+            }
+        });
+
+        // Welcome Notification
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showNotification(translations[currentLang].notifWelcome);
+            }, 1000);
+        });
+
+        // Accessibility - Keyboard navigation for toggles
+        document.querySelectorAll('.toggle').forEach(toggle => {
+            toggle.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggle.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
